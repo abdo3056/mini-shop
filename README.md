@@ -1,183 +1,153 @@
-# Mini Shop - a small e-commerce project
+# Mini Shop
 
-مشروع فلاتر صغير لمتجر إلكتروني مصغّر.
+مشروع فلاتر صغير لمشروع المادة: متجر إلكتروني مصغّر.
 
-الهدف من الفولدر ده إنه يوفّر عليك الحاجات الميكانيكية:
-
-- الهيكل بتاع الفولدرات
-- الثيم والتصميم
-- الخمس شاشات كـ `UI`
-- شاشة `Products` كاملة كنموذج تنسخ منه
-
-والباقي انت اللي تكتبه. مشروع مكمّل من أول مرة = مشروع مش بتاعك.
+مفيش باك إند. كل البيانات `mock` جوه التطبيق، و ده مقصود: الدرجة في القرارات المعمارية، مش في الـ API.
 
 ---
 
-## ١) شغّل المشروع الأول
-مبدئياً المشروع ده شغال علي موبايلات أندرويد فقط
-
-عشان تولّدها، افتح تيرمنال جوه فولدر `mini_shop` واكتب:
+## ١) تشغيل المشروع
 
 ```
-flutter create .
 flutter pub get
 flutter run
 ```
 
-- `flutter create .` بيقرأ `pubspec.yaml` ويضيف الفولدرات الناقصة
-- مش هيمسح حاجة انت كاتبها في `lib/`
-- لو ظهرت رسالة عن اسم المشروع، خليه `mini_shop`
-
-**ملحوظة**: الصور بتيجي من لينكات متاخدة في بحث جوجل ، فمحتاج نت شغال عشان تظهر.
-
----
-
-## ٢) خريطة الفولدرات
+- `pubspec.lock` مش موجود في الريبو أول مرة، `flutter pub get` هو اللي بيعمله.
+- لو ظهرت مشكلة في المحاكي جرّب:
 
 ```
-lib/
-  main.dart                  نقطة البداية: بيعمل MaterialApp ويفتح ProductsView
-  core/
-    theme/app_colors.dart    كل الألوان
-    theme/app_spacing.dart   سلّم المسافات
-    theme/app_theme.dart     ثيم Material 3
-    result/result.dart       Result<T> - نجاح أو رسالة خطأ
-    utils/price_format.dart  تنسيق السعر في مكان واحد
-  data/
-    models/product.dart      الموديل + fromJson
-    data_sources/            product_data_source.dart (الواجهة) + mock
-    repositories/            product_repository.dart (الواجهة) + mock
-  ui/
-    widgets/                 تصميم مشترك: زر، تكست فيلد، كارت منتج، حالات
-    products/                View + ViewModel  ← النموذج الكامل
-    product_details/         View بس
-    cart/                    View بس
-    checkout/                View بس
-    login/                   View بس
+flutter run --no-enable-impeller
 ```
 
-**القاعدة اللي بتحكم كل ده**
-
-- `ui` بتتكلم مع `ViewModel` بس
-- `ViewModel` بيتكلم مع `Repository` بس
-- `Repository` بيتكلم مع `DataSource` بس
-- مفيش حاجة فوق بتعرف اللي تحت منها إزاي بيشتغل
-
 ---
 
-## ٣) إيه اللي خلص فعلاً
+## ٢) الفكرة المعمارية
 
-1. الثيم كامل: ألوان، خطوط، مسافات
-2. `AppButton` و `AppTextField` و `ProductCard`
-3. `LoadingView` و `ErrorView` و `EmptyView` - هتستخدمهم في كل شاشة
-4. `Product` موديل + `fromJson`
-5. `MockProductDataSource`: ١٠ منتجات، فيه تأخير صناعي زي النت
-6. `ProductRepository` كواجهة + `MockProductRepository` بيرجّع `Result`
-7. `ProductsViewModel`: بيدير `isLoading` و `errorMessage` و `products` و `isEmpty`
-8. `ProductsView` متوصلة بالكامل: تحميل → خطأ → فاضي → بيانات
-9. التنقل بين الخمس شاشات شغال، عشان تشوف الشكل
-
-**فيه زرار اسمه "اختبر حالة الخطأ" تحت شاشة المنتجات**
-
-- بيخلي الطلب اللي بعده يفشل
-- عشان تشوف `ErrorView` بعينك
-- امسحه بعد ما تخلص
-
----
-
-## ٤) إيه اللي انت هتعمله
-
-### `Login`
-- `AuthRepository` + `MockAuthRepository`
-- `LoginViewModel` فيه `isLoading` و `errorMessage`
-- تخزين التوكن: `shared_preferences` أو `flutter_secure_storage`
-- التحقق من الفورم قبل ما تبعت
-
-### `Product details`
-- عدّل `Product` وزوّد `description`
-- سؤال تصميمي: الشاشة دي محتاجة `ViewModel` ولا `setState` كفاية؟
-- "ضيف للسلة" يروح للـ `CartRepository`
-
-### `Cart`
-- `CartItem { Product product; int quantity; }`
-- `CartRepository` محلي، مش `API`
-- `CartViewModel` بيحسب الإجمالي الفرعي
-- شيل الليستة التجريبية اللي في `cart_view.dart`
-
-### `Checkout`
-- `CheckoutViewModel`: إجمالي فرعي، خصم، شحن، إجمالي
-- قواعد الكوبون كدوال نقية في `Domain` عشان تتست
-- تحقق من العنوان
-- حالة "بينفذ الطلب" وبعدها نجاح
-
-### الحاجات المشتركة
-- `CartRepository` لازم `ChangeNotifier` أو أي طريقة تسمع منها التغيير
-- عدد السلة في `AppBar` بيقرأ منه
-
----
-
-## ٥) خريطة الـ ٧ عناصر المطلوبة
-
-### 1. `Folder structure`
-- القسم ٢ فوق
-- وانت هتضيف: `data/repositories/auth_repository.dart` و `cart_repository.dart` و `core/domain/` لقواعد الكوبون
-
-### 2. `Architecture diagram`
-- ارسمها بثلاث طبقات بس:
+المشروع مقسوم بـ `MVVM`، و الاتجاه واحد في اتجاه واحد بس:
 
 ```
 View  →  ViewModel  →  Repository  →  DataSource
 ```
 
-- وكل سهم اكتب جنبه إيه اللي بيعدي: بيانات، ولا `Result`، ولا حدث
-- `Domain` تحطها جنب `ViewModel` وتقول مين بينادي عليها
+- **View**: ويدجتس بس. بترسم و بتقرأ من الـ ViewModel، مش بتعرف حاجة عن البيانات.
+- **ViewModel**: الحالة و المنطق بتاع الشاشة. بياخد الـ Repository من بره.
+- **Repository**: واجهة (`abstract`) بتقول ايه المتاح، و التنفيذ الـ mock جنبها.
+- **DataSource**: المصدر الخام. دلوقتي mock، بكرة API.
 
-### 3. `Responsibility of each layer`
-- `View`: ترسم وتبعت أحداث بس. مفيش `if` على بيانات ولا حساب
-- `ViewModel`: الحالة، والتحميل، والتحويل لشكل الشاشة
-- `Repository`: يقرر مصدر البيانات ويحوّل الأخطاء لـ `Result`
-- `DataSource`: التفاصيل التقنية (شبكة، ملف، تخزين محلي)
-- `Domain`: قواعد الشغل اللي مش بتاعة شاشة معينة
-
-### 4. `Why MVVM`
-- لأن الشاشات عندك كلها "بيانات + حالة تحميل + خطأ"
-- `MVVM` بيفصل الحالة عن الرسم، فتختبر الحالة من غير `Widget`
-- و`ChangeNotifier` موجود في فلاتر نفسه، مش محتاج باكدج
-
-### 5. `Which features have a Domain layer`
-- **فيهم**: حساب السلة والكوبون والإجمالي
-- **مش فيهم**: `Login` و `Products list`
-- السبب: الأول فيهم قواعد بتتغير (خصم، حد أقصى، شحن) وتستاهل تست
-- التاني شغلته نقل بيانات بس
-
-### 6. `One example of dependency inversion`
-- `ProductsViewModel` بياخد `ProductRepository` في الكونستركتور
-- مش بيعمل `new MockProductRepository()`
-- والدليل: `products_view.dart` هي المكان الوحيد اللي بيعرف الـ `mock`
-- تغييره لـ `API` = تغيير سطرين في مكان واحد
-
-### 7. `One thing intentionally NOT abstracted`
-- `formatPrice` في `core/utils`
-- دالة واحدة صغيرة، مش واجهة ولا كلاس
-- لو عملتلها `Formatter` و `Interface` هتكون طبقة بلا سبب
-- ونفس الكلام على `AppSpacing`: ثوابت، مش نظام
+القاعدة اللي ماشية على كل الشاشات: مفيش `View` بيتكلم مع `Repository` على طول.
 
 ---
 
-## ٦) قبل ما تسلّم
+## ٣) خريطة الفولدرات
 
-- `flutter analyze` لازم يطلع نضيف
-- اكتب تيست واحد على الأقل لحساب الكوبون، في `test/`
-- شيل زرار "اختبر حالة الخطأ" والليستة التجريبية من السلة
-- اتأكد إن كل شاشة ليها `loading` و `error` و `empty` لو بتجيب بيانات
+```
+lib/
+  main.dart                     نقطة البداية + _StartGate (يشوف التوكن المحفوظ)
+  core/
+    result/result.dart          Result<T>: نجاح أو رسالة خطأ
+    theme/app_colors.dart       كل الألوان
+    theme/app_spacing.dart      سلّم المسافات
+    theme/app_theme.dart        ثيم Material 3
+    utils/price_format.dart     تنسيق السعر في مكان واحد
+  data/
+    models/product.dart         الموديل + fromJson
+    models/cart_item.dart       منتج + كمية
+    data_sources/               الواجهة + التنفيذ الـ mock
+    repositories/               الواجهات + التنفيذ الـ mock
+  domain/
+    coupon.dart                 أنواع الكوبونات
+    cart_calculator.dart        حساب الإجمالي و الخصم
+  ui/
+    login/                      شاشة الدخول
+    products/                   قائمة المنتجات + بحث + فلترة + ترتيب
+    product_details/            تفاصيل المنتج
+    cart/                       السلة + الكوبون
+    checkout/                   إتمام الطلب
+    profile/                    الحساب + تسجيل الخروج
+    widgets/                    أزرار و حقول و كارد المنتج المشتركة
+test/
+  cart_calculator_test.dart     منطق الفلوس و الكوبونات
+  products_view_model_test.dart البحث و الفلترة و الترتيب
+```
+
+ليه `core` فيه `price_format`؟ لأنه مستخدم في الداتا (`coupon.dart` بيطبع الحد الأدنى) و في الـ `UI` مع بعض، فمكانه في النص.
 
 ---
 
-## ٧) نصايح للكود
+## ٤) الـ SOLID فين بالظبط
 
-- `ChangeNotifier` + `ListenableBuilder` كفاية، من غير أي باكدج إدارة حالة
-- `setState` عادي للشاشات اللي مفيهاش منطق، زي الكمية في `Details`
-- أي حساب بتتست = مكانه `Domain` مش جوه `Widget`
-- سيب التعليقات الإنجليزية زي ما هي، والشرح العربي هنا في الملف ده
-- قواعد `const` متطفية في `analysis_options.yaml` عشان ميتعبكش من أول يوم
-- رجّعها `true` بعدين لما الكود يشتغل، بتوفر إعادة بناء
+**S - Single Responsibility**
+
+كل كلاس بيسأل سؤال واحد. `coupon.dart` بيعرف يعني ايه خصم، `cart_calculator.dart` بيجمع و يقرب فلوس، `cart_view_model.dart` بيمسك حالة السلة.
+
+**O - Open/Closed**
+
+`cart_calculator.dart` مش فيه ولا `switch` ولا `if` على نوع الكوبون. بينده `coupon.decide(subtotal)` و خلاص.
+كوبون جديد = كلاس جديد في `coupon.dart`، و الكالكوليتور ما بيتلمسش.
+`test/cart_calculator_test.dart` فيه كوبون متعرّف جوه التيست نفسه و بيعدي من غير أي تعديل في الكالكوليتور.
+
+**L - Liskov Substitution**
+
+`decide()` في الـ `abstract class` هو الطريق الوحيد للخصم، و هو اللي بيفحص الحد الأدنى و بيمنع خصم سالب أو أكبر من السلة.
+يعني أي `Coupon` ينفع يتحط مكان أي `Coupon` تاني من غير مفاجآت.
+
+**I - Interface Segregation**
+
+`auth_login.dart` فيه `login` بس، و `auth_session.dart` فيه `getToken` و `getSavedEmail` و `logout`.
+`LoginViewModel` بياخد `AuthLogin`، و `ProfileViewModel` و `_StartGate` بياخدوا `AuthSession`. محدش بياخد ميثود مش بيستخدمها.
+
+**D - Dependency Inversion**
+
+الـ ViewModel بياخد واجهة مش كلاس. `ProductsViewModel(ProductRepository)`، `LoginViewModel(AuthLogin)`، `ProfileViewModel(AuthSession)`.
+الكلاس الحقيقي (`MockAuthRepository`، `MockProductRepository`) بيتختار في `main.dart` و في الـ Views.
+
+---
+
+## ٥) الكوبونات
+
+| الكود | النوع | الشرط |
+|---|---|---|
+| `SAVE10` | نسبة 10% | مفيش |
+| `WELCOME25` | نسبة 25% بحد أقصى 300 | مفيش |
+| `FLAT50` | 50 جنيه | السلة 500 أو أكتر |
+| `EXPIRED15` | منتهي | بيترفض |
+
+أي كود تاني بيرجع `That coupon code is not valid.`
+
+---
+
+## ٦) التيستات
+
+```
+flutter test
+flutter analyze
+```
+
+التيستات بتغطي حساب الفلوس، الكوبونات، البحث، الفلترة، الترتيب، و حالة الخطأ.
+
+---
+
+## ٧) ايه يترفع على Git و ايه لأ
+
+**يترفع**
+
+- `lib/` و `test/`
+- `pubspec.yaml` و `pubspec.lock`
+- `analysis_options.yaml`
+- `android/` و باقي المنصات
+- `README.md`
+
+**مايترفعش**
+
+- `build/`
+- `.dart_tool/`
+- `.idea/`
+
+السبب: `pubspec.lock` بيتقفل نسخ الباكدجات، و في تطبيق (مش library) لازم يتقفل عشان كل الناس تشتغل على نفس النسخ. `analysis_options.yaml` هو قواعد الـ linter، لازم يبقى مع الكود.
+
+---
+
+## ٨) لو الدكتور سألك
+
+> "المشروع مقسوم MVVM، و الـ View مش بتعرف حاجة عن مصدر البيانات. الكوبون بقى abstract و كل نوع بيحسب الخصم بتاعه بنفسه، فالكالكوليتور مش عارف أنواع الكوبونات أصلاً. و واجهة الأوث اتقسمت لـ login و session عشان كل ViewModel ياخد اللي بيستخدمه بس."
