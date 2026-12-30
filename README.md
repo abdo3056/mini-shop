@@ -118,11 +118,11 @@ lib/
 
 ## ٥) خريطة الـ ٧ عناصر المطلوبة
 
-### ١. `Folder structure`
+### 1. `Folder structure`
 - القسم ٢ فوق
 - وانت هتضيف: `data/repositories/auth_repository.dart` و `cart_repository.dart` و `core/domain/` لقواعد الكوبون
 
-### ٢. `Architecture diagram`
+### 2. `Architecture diagram`
 - ارسمها بثلاث طبقات بس:
 
 ```
@@ -132,31 +132,31 @@ View  →  ViewModel  →  Repository  →  DataSource
 - وكل سهم اكتب جنبه إيه اللي بيعدي: بيانات، ولا `Result`، ولا حدث
 - `Domain` تحطها جنب `ViewModel` وتقول مين بينادي عليها
 
-### ٣. `Responsibility of each layer`
+### 3. `Responsibility of each layer`
 - `View`: ترسم وتبعت أحداث بس. مفيش `if` على بيانات ولا حساب
 - `ViewModel`: الحالة، والتحميل، والتحويل لشكل الشاشة
 - `Repository`: يقرر مصدر البيانات ويحوّل الأخطاء لـ `Result`
 - `DataSource`: التفاصيل التقنية (شبكة، ملف، تخزين محلي)
 - `Domain`: قواعد الشغل اللي مش بتاعة شاشة معينة
 
-### ٤. `Why MVVM`
+### 4. `Why MVVM`
 - لأن الشاشات عندك كلها "بيانات + حالة تحميل + خطأ"
 - `MVVM` بيفصل الحالة عن الرسم، فتختبر الحالة من غير `Widget`
 - و`ChangeNotifier` موجود في فلاتر نفسه، مش محتاج باكدج
 
-### ٥. `Which features have a Domain layer`
+### 5. `Which features have a Domain layer`
 - **فيهم**: حساب السلة والكوبون والإجمالي
 - **مش فيهم**: `Login` و `Products list`
 - السبب: الأول فيهم قواعد بتتغير (خصم، حد أقصى، شحن) وتستاهل تست
 - التاني شغلته نقل بيانات بس
 
-### ٦. `One example of dependency inversion`
+### 6. `One example of dependency inversion`
 - `ProductsViewModel` بياخد `ProductRepository` في الكونستركتور
 - مش بيعمل `new MockProductRepository()`
 - والدليل: `products_view.dart` هي المكان الوحيد اللي بيعرف الـ `mock`
 - تغييره لـ `API` = تغيير سطرين في مكان واحد
 
-### ٧. `One thing intentionally NOT abstracted`
+### 7. `One thing intentionally NOT abstracted`
 - `formatPrice` في `core/utils`
 - دالة واحدة صغيرة، مش واجهة ولا كلاس
 - لو عملتلها `Formatter` و `Interface` هتكون طبقة بلا سبب
