@@ -1,0 +1,15 @@
+# Static analysis settings for this project.
+# `flutter analyze` reads this file.
+include: package:flutter_lints/flutter.yaml
+
+linter:
+  rules:
+    always_declare_return_types: true
+    prefer_single_quotes: true
+
+    # Turned off on purpose so the starter is not flooded with `const` hints
+    # while you are still learning the structure. Switch them back to `true`
+    # once the app runs and you want the extra polish.
+    prefer_const_constructors: false
+    prefer_const_literals_to_create_immutables: false
+    prefer_const_declarations: false
